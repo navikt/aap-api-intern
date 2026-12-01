@@ -20,6 +20,7 @@ class KontraktOversetterTest {
     fun `oversetter alle hendelsestyper med status`() {
         val referanse = BehandlingReferanse()
         val dto = BehandlingVisningDto(
+            opprettet = LocalDateTime.now(),
             behandlingReferanse = referanse,
             avsluttet = true,
             behandlingType = BehandlingHendelseType.SØKNAD,
@@ -75,6 +76,7 @@ class KontraktOversetterTest {
     @Test
     fun `oversetter hendelser uten status og uten sistEndret`() {
         val dto = BehandlingVisningDto(
+            opprettet = LocalDateTime.now(),
             behandlingReferanse = BehandlingReferanse(),
             avsluttet = false,
             behandlingType = BehandlingHendelseType.KLAGE,
