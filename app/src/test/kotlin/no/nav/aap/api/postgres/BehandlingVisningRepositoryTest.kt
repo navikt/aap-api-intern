@@ -161,6 +161,27 @@ class BehandlingVisningRepositoryTest {
         assertThat(hent("SAK-99")).isEmpty()
     }
 
+    @Test
+    fun `henter eldre behandling uten opprettet som null`() {
+        dataSource.transaction {
+            it.execute(
+                """
+                    INSERT INTO BEHANDLING_VISNING (SAKSNUMMER, BEHANDLING_REFERANSE, AVSLUTTET, BEHANDLING_TYPE)
+                    VALUES (?, ?, ?, ?)
+                """.trimIndent(),
+            ) {
+                setParams {
+                    setString(1, "SAK-LEGACY")
+                    setString(2, "ref-legacy")
+                    setBoolean(3, false)
+                    setString(4, BehandlingVisningTypeIntern.SØKNAD.toString())
+                }
+            }
+        }
+
+        assertThat(hent("SAK-LEGACY").single().opprettet).isNull()
+    }
+
     private fun lagre(saksnummer: String, behandling: BehandlingVisningIntern) {
         dataSource.transaction {
             BehandlingVisningRepository(it).lagreBehandlingVisning(saksnummer, behandling)
