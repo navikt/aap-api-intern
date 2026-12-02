@@ -20,11 +20,10 @@ class KontraktOversetterTest {
     fun `oversetter alle hendelsestyper med status`() {
         val referanse = BehandlingReferanse()
         val dto = BehandlingVisningDto(
-            opprettet = LocalDateTime.now(),
+            opprettet = tidspunkt,
             behandlingReferanse = referanse,
             avsluttet = true,
             behandlingType = BehandlingHendelseType.SØKNAD,
-            opprettet = tidspunkt,
             hendelser = listOf(
                 BehandlingHendelse.SøknadMottatt(tidspunkt, BehandlingHendelseProgresjon.FULLFØRT),
                 BehandlingHendelse.AlderLovvalgMedlemskap(
@@ -82,7 +81,6 @@ class KontraktOversetterTest {
             behandlingReferanse = BehandlingReferanse(),
             avsluttet = false,
             behandlingType = BehandlingHendelseType.KLAGE,
-            opprettet = tidspunkt,
             hendelser = listOf(
                 BehandlingHendelse.AlderLovvalgMedlemskap(null, BehandlingHendelseProgresjon.IKKE_PÅBEGYNT, null),
                 BehandlingHendelse.NavKontor(null, BehandlingHendelseProgresjon.IKKE_PÅBEGYNT, null),
