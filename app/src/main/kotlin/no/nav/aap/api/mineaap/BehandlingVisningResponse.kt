@@ -9,6 +9,7 @@ data class BehandlingVisningResponse(
     val behandlingReferanse: String,
     val avsluttet: Boolean,
     val behandlingType: BehandlingVisningTypeResponse,
+    val opprettet: OffsetDateTime?,
     val hendelser: List<BehandlingHendelseResponse>,
 )
 
@@ -110,7 +111,14 @@ sealed interface BehandlingHendelseResponse {
     data class FerdigBehandlet(
         override val sistEndret: OffsetDateTime?,
         override val progresjon: BehandlingHendelseProgresjonResponse,
+        val status: Status? = null,
     ) : BehandlingHendelseResponse {
         override val navn: BehandlingHendelseNavnResponse = BehandlingHendelseNavnResponse.FERDIG_BEHANDLET
+
+        enum class Status {
+            INNVILGELSE,
+            AVSLAG,
+            SØKNAD_TRUKKET,
+        }
     }
 }

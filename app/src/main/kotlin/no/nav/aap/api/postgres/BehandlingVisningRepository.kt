@@ -12,11 +12,12 @@ class BehandlingVisningRepository(private val connection: DBConnection) {
     fun lagreBehandlingVisning(saksnummer: String, behandlingVisning: BehandlingVisningIntern) {
         val behandlingVisningId = connection.queryFirst(
             """
-                INSERT INTO BEHANDLING_VISNING (SAKSNUMMER, BEHANDLING_REFERANSE, AVSLUTTET, BEHANDLING_TYPE)
-                VALUES (?, ?, ?, ?)
+                INSERT INTO BEHANDLING_VISNING (SAKSNUMMER, BEHANDLING_REFERANSE, AVSLUTTET, BEHANDLING_TYPE, OPPRETTET)
+                VALUES (?, ?, ?, ?, ?)
                 ON CONFLICT (BEHANDLING_REFERANSE) DO UPDATE SET SAKSNUMMER      = EXCLUDED.SAKSNUMMER,
                                                                  AVSLUTTET       = EXCLUDED.AVSLUTTET,
-                                                                 BEHANDLING_TYPE = EXCLUDED.BEHANDLING_TYPE
+                                                                 BEHANDLING_TYPE = EXCLUDED.BEHANDLING_TYPE,
+                                                                 OPPRETTET       = EXCLUDED.OPPRETTET
                 RETURNING ID
             """.trimIndent()
         ) {
@@ -25,6 +26,7 @@ class BehandlingVisningRepository(private val connection: DBConnection) {
                 setString(2, behandlingVisning.behandlingReferanse)
                 setBoolean(3, behandlingVisning.avsluttet)
                 setString(4, behandlingVisning.behandlingType.toString())
+                setLocalDateTime(5, behandlingVisning.opprettet)
             }
             setRowMapper { row ->
                 row.getLong("ID")
@@ -52,7 +54,8 @@ class BehandlingVisningRepository(private val connection: DBConnection) {
                     is BehandlingHendelseIntern.AlderLovvalgMedlemskap -> it.status?.name
                     is BehandlingHendelseIntern.NavKontor -> it.status?.name
                     is BehandlingHendelseIntern.Nay -> it.status?.name
-                    is BehandlingHendelseIntern.SøknadMottatt, is BehandlingHendelseIntern.FerdigBehandlet -> null
+                    is BehandlingHendelseIntern.FerdigBehandlet -> it.status?.name
+                    is BehandlingHendelseIntern.SøknadMottatt -> null
                 }
                 setLong(1, behandlingVisningId)
                 setString(2, it.navn.toString())
@@ -66,7 +69,7 @@ class BehandlingVisningRepository(private val connection: DBConnection) {
     fun hentBehandlingVisninger(saksnummer: String): List<BehandlingVisningIntern> {
         return connection.queryList(
             """
-                SELECT ID, BEHANDLING_REFERANSE, AVSLUTTET, BEHANDLING_TYPE
+                SELECT ID, BEHANDLING_REFERANSE, AVSLUTTET, BEHANDLING_TYPE, OPPRETTET
                 FROM BEHANDLING_VISNING
                 WHERE SAKSNUMMER = ?
                 ORDER BY ID
@@ -80,6 +83,7 @@ class BehandlingVisningRepository(private val connection: DBConnection) {
                     behandlingReferanse = row.getString("BEHANDLING_REFERANSE"),
                     avsluttet = row.getBoolean("AVSLUTTET"),
                     behandlingType = row.getEnum("BEHANDLING_TYPE"),
+                    opprettet = row.getLocalDateTimeOrNull("OPPRETTET"),
                     hendelser = emptyList(),
                 )
             }
@@ -143,6 +147,7 @@ class BehandlingVisningRepository(private val connection: DBConnection) {
         BehandlingHendelseNavnIntern.FERDIG_BEHANDLET -> BehandlingHendelseIntern.FerdigBehandlet(
             sistEndret = sistEndret,
             progresjon = progresjon,
+            status = status?.let { BehandlingHendelseIntern.FerdigBehandlet.Status.valueOf(it) },
         )
     }
 }

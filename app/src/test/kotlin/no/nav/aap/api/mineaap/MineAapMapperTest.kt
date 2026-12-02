@@ -22,6 +22,7 @@ class MineAapMapperTest {
             behandlingReferanse = "ref",
             avsluttet = false,
             behandlingType = BehandlingVisningTypeIntern.SØKNAD,
+            opprettet = tidspunkt,
             hendelser = listOf(
                 BehandlingHendelseIntern.SøknadMottatt(sistEndret, BehandlingHendelseProgresjonIntern.FULLFØRT),
                 BehandlingHendelseIntern.AlderLovvalgMedlemskap(sistEndret, BehandlingHendelseProgresjonIntern.AKTIV),
@@ -42,6 +43,7 @@ class MineAapMapperTest {
             behandlingReferanse = "ref",
             avsluttet = false,
             behandlingType = BehandlingVisningTypeIntern.SØKNAD,
+            opprettet = tidspunkt,
             hendelser = listOf(
                 BehandlingHendelseIntern.SøknadMottatt(tidspunkt, BehandlingHendelseProgresjonIntern.FULLFØRT),
                 BehandlingHendelseIntern.AlderLovvalgMedlemskap(
@@ -81,7 +83,10 @@ class MineAapMapperTest {
                 progresjon = BehandlingHendelseProgresjonResponse.AKTIV,
                 status = BehandlingHendelseResponse.Nay.Status.MOTTATT_INFORMASJON_FRA_UTENLANDSKE_MYNDIGHETER,
             ),
-            BehandlingHendelseResponse.FerdigBehandlet(forventetTidspunkt, BehandlingHendelseProgresjonResponse.FULLFØRT),
+            BehandlingHendelseResponse.FerdigBehandlet(
+                forventetTidspunkt,
+                BehandlingHendelseProgresjonResponse.FULLFØRT
+            ),
         )
     }
 
@@ -91,6 +96,7 @@ class MineAapMapperTest {
             behandlingReferanse = "ref",
             avsluttet = false,
             behandlingType = BehandlingVisningTypeIntern.SØKNAD,
+            opprettet = tidspunkt,
             hendelser = listOf(
                 BehandlingHendelseIntern.AlderLovvalgMedlemskap(null, BehandlingHendelseProgresjonIntern.IKKE_PÅBEGYNT),
                 BehandlingHendelseIntern.NavKontor(null, BehandlingHendelseProgresjonIntern.IKKE_PÅBEGYNT),
@@ -114,6 +120,7 @@ class MineAapMapperTest {
                 behandlingReferanse = "ref",
                 avsluttet = true,
                 behandlingType = type,
+                opprettet = tidspunkt,
                 hendelser = emptyList(),
             ).tilResponse()
 
@@ -124,14 +131,39 @@ class MineAapMapperTest {
     }
 
     @Test
+    fun `mapper opprettet med Oslo-tidssone`() {
+        val response = BehandlingVisningIntern(
+            behandlingReferanse = "ref",
+            avsluttet = false,
+            behandlingType = BehandlingVisningTypeIntern.SØKNAD,
+            opprettet = tidspunkt,
+            hendelser = emptyList(),
+        ).tilResponse()
+
+        assertThat(response.opprettet).isEqualTo(OffsetDateTime.parse("2025-01-02T10:15:00+01:00"))
+    }
+
+    @Test
     fun `mapper alle statusverdier`() {
         fun map(hendelse: BehandlingHendelseIntern) =
-            BehandlingVisningIntern("ref", false, BehandlingVisningTypeIntern.SØKNAD, listOf(hendelse))
+            BehandlingVisningIntern(
+                behandlingReferanse = "ref",
+                avsluttet = false,
+                behandlingType = BehandlingVisningTypeIntern.SØKNAD,
+                opprettet = tidspunkt,
+                hendelser = listOf(hendelse)
+            )
                 .tilResponse().hendelser.single()
 
         val alder = BehandlingHendelseIntern.AlderLovvalgMedlemskap.Status.entries
         assertThat(alder.map {
-            (map(BehandlingHendelseIntern.AlderLovvalgMedlemskap(tidspunkt, BehandlingHendelseProgresjonIntern.AKTIV, it))
+            (map(
+                BehandlingHendelseIntern.AlderLovvalgMedlemskap(
+                    tidspunkt,
+                    BehandlingHendelseProgresjonIntern.AKTIV,
+                    it
+                )
+            )
                     as BehandlingHendelseResponse.AlderLovvalgMedlemskap).status?.name
         }).containsExactlyElementsOf(alder.map { it.name })
 
@@ -146,6 +178,12 @@ class MineAapMapperTest {
             (map(BehandlingHendelseIntern.Nay(tidspunkt, BehandlingHendelseProgresjonIntern.AKTIV, it))
                     as BehandlingHendelseResponse.Nay).status?.name
         }).containsExactlyElementsOf(nay.map { it.name })
+
+        val ferdigBehandlet = BehandlingHendelseIntern.FerdigBehandlet.Status.entries
+        assertThat(ferdigBehandlet.map {
+            (map(BehandlingHendelseIntern.FerdigBehandlet(tidspunkt, BehandlingHendelseProgresjonIntern.FULLFØRT, it))
+                    as BehandlingHendelseResponse.FerdigBehandlet).status?.name
+        }).containsExactlyElementsOf(ferdigBehandlet.map { it.name })
     }
 
 }

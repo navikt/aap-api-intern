@@ -17,6 +17,7 @@ fun BehandlingVisningIntern.tilResponse(): BehandlingVisningResponse =
             BehandlingVisningTypeIntern.SØKNAD -> BehandlingVisningTypeResponse.SØKNAD
             BehandlingVisningTypeIntern.KLAGE -> BehandlingVisningTypeResponse.KLAGE
         },
+        opprettet = opprettet?.medOsloTidssone(),
         hendelser = hendelser.map { it.tilResponse() },
     )
 
@@ -91,5 +92,11 @@ private fun BehandlingHendelseIntern.tilResponse(): BehandlingHendelseResponse =
         is BehandlingHendelseIntern.FerdigBehandlet -> BehandlingHendelseResponse.FerdigBehandlet(
             sistEndret = sistEndret?.medOsloTidssone(),
             progresjon = progresjon.tilResponse(),
+            status = when (status) {
+                BehandlingHendelseIntern.FerdigBehandlet.Status.AVSLAG -> BehandlingHendelseResponse.FerdigBehandlet.Status.AVSLAG
+                BehandlingHendelseIntern.FerdigBehandlet.Status.INNVILGELSE -> BehandlingHendelseResponse.FerdigBehandlet.Status.INNVILGELSE
+                BehandlingHendelseIntern.FerdigBehandlet.Status.SØKNAD_TRUKKET -> BehandlingHendelseResponse.FerdigBehandlet.Status.SØKNAD_TRUKKET
+                null -> null
+            }
         )
     }

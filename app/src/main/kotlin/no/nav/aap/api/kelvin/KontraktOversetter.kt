@@ -215,6 +215,12 @@ fun BehandlingHendelse.FerdigBehandlet.tilDomene(): BehandlingHendelseIntern {
     return BehandlingHendelseIntern.FerdigBehandlet(
         sistEndret = this.sistEndret,
         progresjon = this.progresjon.tilDomene(),
+        status = when (this.status) {
+            BehandlingHendelse.FerdigBehandlet.Status.INNVILGELSE -> BehandlingHendelseIntern.FerdigBehandlet.Status.INNVILGELSE
+            BehandlingHendelse.FerdigBehandlet.Status.AVSLAG -> BehandlingHendelseIntern.FerdigBehandlet.Status.AVSLAG
+            BehandlingHendelse.FerdigBehandlet.Status.SØKNAD_TRUKKET -> BehandlingHendelseIntern.FerdigBehandlet.Status.SØKNAD_TRUKKET
+            null -> null
+        }
     )
 }
 fun BehandlingHendelse.tilDomene(): BehandlingHendelseIntern = when (this) {
@@ -233,5 +239,6 @@ fun BehandlingVisningDto.tilDomene(): BehandlingVisningIntern {
             BehandlingHendelseType.KLAGE -> BehandlingVisningTypeIntern.KLAGE
         },
         hendelser = this.hendelser.map { it.tilDomene() },
+        opprettet = this.opprettet,
     )
 }
