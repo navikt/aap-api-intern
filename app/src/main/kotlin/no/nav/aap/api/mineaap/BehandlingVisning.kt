@@ -95,6 +95,6 @@ data class BehandlingVisningIntern(
     val behandlingReferanse: String,
     val avsluttet: Boolean,
     val behandlingType: BehandlingVisningTypeIntern,
-    val opprettet: LocalDateTime?,
+    val opprettet: LocalDateTime,
     val hendelser: List<BehandlingHendelseIntern>
 )

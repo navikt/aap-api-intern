@@ -83,7 +83,7 @@ class BehandlingVisningRepository(private val connection: DBConnection) {
                     behandlingReferanse = row.getString("BEHANDLING_REFERANSE"),
                     avsluttet = row.getBoolean("AVSLUTTET"),
                     behandlingType = row.getEnum("BEHANDLING_TYPE"),
-                    opprettet = row.getLocalDateTimeOrNull("OPPRETTET"),
+                    opprettet = row.getLocalDateTime("OPPRETTET"),
                     hendelser = emptyList(),
                 )
             }

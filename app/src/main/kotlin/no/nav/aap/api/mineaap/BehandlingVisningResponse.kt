@@ -9,7 +9,7 @@ data class BehandlingVisningResponse(
     val behandlingReferanse: String,
     val avsluttet: Boolean,
     val behandlingType: BehandlingVisningTypeResponse,
-    val opprettet: OffsetDateTime?,
+    val opprettet: OffsetDateTime,
     val hendelser: List<BehandlingHendelseResponse>,
 )
 

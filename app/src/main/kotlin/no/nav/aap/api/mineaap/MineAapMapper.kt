@@ -17,7 +17,7 @@ fun BehandlingVisningIntern.tilResponse(): BehandlingVisningResponse =
             BehandlingVisningTypeIntern.SØKNAD -> BehandlingVisningTypeResponse.SØKNAD
             BehandlingVisningTypeIntern.KLAGE -> BehandlingVisningTypeResponse.KLAGE
         },
-        opprettet = opprettet?.medOsloTidssone(),
+        opprettet = opprettet.medOsloTidssone(),
         hendelser = hendelser.map { it.tilResponse() },
     )
 
