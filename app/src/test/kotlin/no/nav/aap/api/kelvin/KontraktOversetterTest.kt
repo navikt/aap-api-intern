@@ -20,7 +20,7 @@ class KontraktOversetterTest {
     fun `oversetter alle hendelsestyper med status`() {
         val referanse = BehandlingReferanse()
         val dto = BehandlingVisningDto(
-            opprettet = LocalDateTime.now(),
+            opprettet = tidspunkt,
             behandlingReferanse = referanse,
             avsluttet = true,
             behandlingType = BehandlingHendelseType.SØKNAD,
@@ -50,6 +50,7 @@ class KontraktOversetterTest {
                 behandlingReferanse = referanse.toString(),
                 avsluttet = true,
                 behandlingType = BehandlingVisningTypeIntern.SØKNAD,
+                opprettet = tidspunkt,
                 hendelser = listOf(
                     BehandlingHendelseIntern.SøknadMottatt(tidspunkt, BehandlingHendelseProgresjonIntern.FULLFØRT),
                     BehandlingHendelseIntern.AlderLovvalgMedlemskap(
@@ -107,6 +108,8 @@ class KontraktOversetterTest {
             BehandlingHendelse.NavKontor(tidspunkt, BehandlingHendelseProgresjon.AKTIV, s).tilDomene()
         fun nay(s: BehandlingHendelse.Nay.Status) =
             BehandlingHendelse.Nay(tidspunkt, BehandlingHendelseProgresjon.AKTIV, s).tilDomene()
+        fun ferdigBehandlet(s: BehandlingHendelse.FerdigBehandlet.Status) =
+            BehandlingHendelse.FerdigBehandlet(tidspunkt, BehandlingHendelseProgresjon.FULLFØRT, s).tilDomene()
 
         assertThat(BehandlingHendelse.AlderLovvalgMedlemskap.Status.entries.map { (alder(it) as BehandlingHendelseIntern.AlderLovvalgMedlemskap).status?.name })
             .containsExactlyElementsOf(BehandlingHendelse.AlderLovvalgMedlemskap.Status.entries.map { it.name })
@@ -114,5 +117,7 @@ class KontraktOversetterTest {
             .containsExactlyElementsOf(BehandlingHendelse.NavKontor.Status.entries.map { it.name })
         assertThat(BehandlingHendelse.Nay.Status.entries.map { (nay(it) as BehandlingHendelseIntern.Nay).status?.name })
             .containsExactlyElementsOf(BehandlingHendelse.Nay.Status.entries.map { it.name })
+        assertThat(BehandlingHendelse.FerdigBehandlet.Status.entries.map { (ferdigBehandlet(it) as BehandlingHendelseIntern.FerdigBehandlet).status?.name })
+            .containsExactlyElementsOf(BehandlingHendelse.FerdigBehandlet.Status.entries.map { it.name })
     }
 }

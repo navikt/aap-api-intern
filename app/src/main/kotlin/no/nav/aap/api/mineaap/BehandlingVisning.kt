@@ -78,9 +78,16 @@ public sealed interface BehandlingHendelseIntern {
 
     public data class FerdigBehandlet(
         override val sistEndret: LocalDateTime?,
-        override val progresjon: BehandlingHendelseProgresjonIntern
+        override val progresjon: BehandlingHendelseProgresjonIntern,
+        val status: Status? = null,
     ) : BehandlingHendelseIntern {
         override val navn: BehandlingHendelseNavnIntern = BehandlingHendelseNavnIntern.FERDIG_BEHANDLET
+
+        public enum class Status {
+            INNVILGELSE,
+            AVSLAG,
+            SØKNAD_TRUKKET,
+        }
     }
 }
 
@@ -88,5 +95,6 @@ data class BehandlingVisningIntern(
     val behandlingReferanse: String,
     val avsluttet: Boolean,
     val behandlingType: BehandlingVisningTypeIntern,
+    val opprettet: LocalDateTime,
     val hendelser: List<BehandlingHendelseIntern>
 )

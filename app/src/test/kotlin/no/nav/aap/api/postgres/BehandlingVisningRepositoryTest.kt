@@ -54,6 +54,7 @@ class BehandlingVisningRepositoryTest {
                 BehandlingHendelseIntern.FerdigBehandlet(
                     sistEndret = LocalDateTime.of(2025, 1, 6, 8, 0),
                     progresjon = BehandlingHendelseProgresjonIntern.FULLFØRT,
+                    status = BehandlingHendelseIntern.FerdigBehandlet.Status.INNVILGELSE
                 ),
             ),
         )
@@ -173,6 +174,7 @@ class BehandlingVisningRepositoryTest {
         referanse: String,
         avsluttet: Boolean = false,
         type: BehandlingVisningTypeIntern = BehandlingVisningTypeIntern.SØKNAD,
+        opprettet: LocalDateTime = LocalDateTime.of(2025, 1, 1, 8, 30),
         hendelser: List<BehandlingHendelseIntern> = listOf(
             BehandlingHendelseIntern.SøknadMottatt(
                 sistEndret = LocalDateTime.of(2025, 1, 1, 9, 0),
@@ -183,6 +185,7 @@ class BehandlingVisningRepositoryTest {
         behandlingReferanse = referanse,
         avsluttet = avsluttet,
         behandlingType = type,
+        opprettet = opprettet,
         hendelser = hendelser,
     )
 }

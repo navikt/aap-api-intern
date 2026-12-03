@@ -39,6 +39,7 @@ import java.time.LocalDateTime
 
 @WithFakes
 class MineAapRoutesTest : PostgresTestBase() {
+    private val opprettetTidspunkt = LocalDateTime.of(2025, 1, 2, 10, 15)
     private val tokenx = TokenXTokenGen()
     private val sti = "/mine-aap/saker-med-behandlinger"
 
@@ -172,6 +173,7 @@ class MineAapRoutesTest : PostgresTestBase() {
                 behandlingReferanse = "ma-5-behandling",
                 avsluttet = true,
                 behandlingType = BehandlingVisningTypeIntern.KLAGE,
+                opprettet = opprettetTidspunkt,
                 hendelser = listOf(
                     BehandlingHendelseIntern.SøknadMottatt(
                         sistEndret = LocalDateTime.parse(tidspunkt),
@@ -251,6 +253,7 @@ class MineAapRoutesTest : PostgresTestBase() {
         behandlingReferanse = referanse,
         avsluttet = false,
         behandlingType = BehandlingVisningTypeIntern.SØKNAD,
+        opprettet = opprettetTidspunkt,
         hendelser = emptyList(),
     )
 }
