@@ -19,9 +19,14 @@ import no.nav.aap.api.api
 import no.nav.aap.api.intern.behandlingsflyt.Periode
 import no.nav.aap.api.intern.behandlingsflyt.SakStatus
 import no.nav.aap.api.intern.behandlingsflyt.SakstatusFraKelvin
+import no.nav.aap.api.kelvin.Behandling
+import no.nav.aap.api.kelvin.KelvinBehandlingStatus
+import no.nav.aap.api.kelvin.RettighetsTypePeriode
+import no.nav.aap.api.kelvin.Sak
 import no.nav.aap.api.pdl.IPdlGateway
 import no.nav.aap.api.pdl.PdlIdent
 import no.nav.aap.api.postgres.BehandlingVisningRepository
+import no.nav.aap.api.postgres.BehandlingsRepository
 import no.nav.aap.api.postgres.SakStatusRepository
 import no.nav.aap.api.util.AzureTokenGen
 import no.nav.aap.api.util.Fakes
@@ -29,13 +34,18 @@ import no.nav.aap.api.util.PdlGatewayEmpty
 import no.nav.aap.api.util.PostgresTestBase
 import no.nav.aap.api.util.TokenXTokenGen
 import no.nav.aap.api.util.WithFakes
+import no.nav.aap.behandlingsflyt.kontrakt.statistikk.RettighetsType
 import no.nav.aap.komponenter.dbconnect.transaction
+import no.nav.aap.komponenter.tidslinje.tidslinjeOf
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvSource
+import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.util.UUID
+import no.nav.aap.komponenter.type.Periode as KomponenterPeriode
 
 @WithFakes
 class MineAapRoutesTest : PostgresTestBase() {
@@ -156,6 +166,32 @@ class MineAapRoutesTest : PostgresTestBase() {
             .containsExactly("ma-4-behandling")
     }
 
+    @Test
+    fun `returnerer ytelsesstatus for hver sak`() = testApplication {
+        val fnr = "20000000008"
+        lagreSak(fnr, "MA-6A", SakstatusFraKelvin.SOKNAD_UNDER_BEHANDLING)
+        lagreSak(fnr, "MA-6B")
+        lagreVedtak(fnr, "MA-6B", rettighetsTypePerioder = listOf(
+            RettighetsTypePeriode(
+                LocalDate.of(2025, 1, 1),
+                LocalDate.of(2025, 12, 31),
+                RettighetsType.BISTANDSBEHOV.name,
+            )
+        ))
+        lagreSak(fnr, "MA-6C")
+        lagreVedtak(fnr, "MA-6C", rettighetsTypePerioder = emptyList())
+
+        val saker = hentSaker(fnr).lesSaker()
+
+        assertThat(saker.associate { it.saksnummer to it.ytelsesstatus }).isEqualTo(
+            mapOf(
+                "MA-6A" to MineAapYtelseStatus.FOR_VEDTAK,
+                "MA-6B" to MineAapYtelseStatus.LOPENDE,
+                "MA-6C" to MineAapYtelseStatus.AVSLUTTET,
+            )
+        )
+    }
+
     @ParameterizedTest
     @CsvSource(
         "2025-01-01T09:00:00, +01:00",
@@ -226,18 +262,52 @@ class MineAapRoutesTest : PostgresTestBase() {
     private suspend fun HttpResponse.lesSaker(): List<SakMedBehandlingerVisning> =
         mapper.readValue(bodyAsText())
 
-    private fun lagreSak(fnr: String, saksnummer: String) {
+    private fun lagreSak(
+        fnr: String,
+        saksnummer: String,
+        statusKode: SakstatusFraKelvin = SakstatusFraKelvin.FERDIGBEHANDLET,
+    ) {
         dataSource.transaction { connection ->
             SakStatusRepository(connection).lagreSakStatusFraKelvin(
                 fnr = fnr,
                 sakStatus = SakStatus(
                     sakId = saksnummer,
                     søknadsdatoer = emptyList(),
-                    statusKode = SakstatusFraKelvin.FERDIGBEHANDLET,
+                    statusKode = statusKode,
                     periode = Periode(
                         fom = LocalDate.of(2025, 1, 1),
                         tom = LocalDate.of(2025, 12, 31),
                     ),
+                ),
+            )
+        }
+    }
+
+    private fun lagreVedtak(
+        fnr: String,
+        saksnummer: String,
+        rettighetsTypePerioder: List<RettighetsTypePeriode>,
+    ) {
+        dataSource.transaction { connection ->
+            BehandlingsRepository(connection).lagreBehandling(
+                listOf(fnr),
+                Behandling(
+                    behandlingsReferanse = UUID.randomUUID().toString(),
+                    rettighetsperiode = KomponenterPeriode(LocalDate.of(2025, 1, 1), LocalDate.of(2025, 12, 31)),
+                    behandlingStatus = KelvinBehandlingStatus.AVSLUTTET,
+                    vedtaksDato = LocalDate.of(2024, 12, 30),
+                    sak = Sak(saksnummer, opprettetTidspunkt),
+                    tilkjent = tidslinjeOf(),
+                    rettighetsTypePerioder = rettighetsTypePerioder,
+                    samIdOgTpNr = emptyList(),
+                    vedtakId = 1L,
+                    beregningsgrunnlag = BigDecimal.ZERO,
+                    nyttVedtak = true,
+                    stansOpphørVurdering = emptySet(),
+                    arenakompatibleVedtak = emptyList(),
+                    foreløpigMaksdato = null,
+                    perioderMedFritakMeldeplikt = emptyList(),
+                    underveisperioder = emptyList(),
                 ),
             )
         }
