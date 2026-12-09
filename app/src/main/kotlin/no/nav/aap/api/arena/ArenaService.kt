@@ -19,6 +19,7 @@ import no.nav.aap.api.sak.Periode
 import no.nav.aap.api.sak.SakStatus
 import no.nav.aap.api.util.fraKontrakt
 import no.nav.aap.api.util.fraKontraktUtenUtbetaling
+import no.nav.aap.arenaoppslag.kontrakt.apiv1.ArenaVedtak
 import no.nav.aap.arenaoppslag.kontrakt.apiv1.HarHistorikkRequest
 import no.nav.aap.arenaoppslag.kontrakt.apiv1.SakerResponse
 import no.nav.aap.arenaoppslag.kontrakt.intern.InternVedtakRequest
@@ -27,6 +28,7 @@ import no.nav.aap.arenaoppslag.kontrakt.intern.SakerRequest
 import no.nav.aap.arenaoppslag.kontrakt.intern.Status
 import no.nav.aap.arenaoppslag.kontrakt.modeller.Maksimum
 import org.slf4j.LoggerFactory
+import java.time.LocalDate
 import no.nav.aap.arenaoppslag.kontrakt.apiv1.ArenaSakMedVedtakResponse as ArenaSakMedVedtakResponseV1
 import no.nav.aap.arenaoppslag.kontrakt.apiv1.SakerRequest as SakerRequestV1
 import no.nav.aap.arenaoppslag.kontrakt.intern.SakStatus as ArenaSakStatus
@@ -131,6 +133,18 @@ class ArenaService(
             })
     }
 
+    suspend fun harAktiveVedtak(callId: String, personidentifikator: String): Boolean {
+        return arena.hentVedtak(callId, personidentifikator)
+            .filterNot { it.erStans() }
+            .any { it.erAktivt() }
+    }
+
+    private fun ArenaVedtak.erAktivt(): Boolean {
+        val iDag = LocalDate.now()
+        val fraOgMed = fraOgMed ?: return false
+        val tilDato = tilDato ?: return false
+        return iDag in fraOgMed..tilDato
+    }
 
     private suspend fun maksimum(
         callId: String, vedtakRequest: InternVedtakRequest

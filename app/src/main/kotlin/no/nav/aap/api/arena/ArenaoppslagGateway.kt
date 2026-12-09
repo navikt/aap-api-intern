@@ -36,9 +36,11 @@ import no.nav.aap.api.intern.PerioderResponse
 import no.nav.aap.api.util.auth.AzureAdTokenProvider
 import no.nav.aap.api.util.circuitBreaker
 import no.nav.aap.api.util.findRootCause
+import no.nav.aap.arenaoppslag.kontrakt.apiv1.ArenaVedtak
 import no.nav.aap.arenaoppslag.kontrakt.apiv1.HarHistorikkRequest
 import no.nav.aap.arenaoppslag.kontrakt.apiv1.HarHistorikkResponse
 import no.nav.aap.arenaoppslag.kontrakt.apiv1.SakerResponse
+import no.nav.aap.arenaoppslag.kontrakt.apiv1.VedtakForPersonRequest
 import no.nav.aap.arenaoppslag.kontrakt.intern.InternVedtakRequest
 import no.nav.aap.arenaoppslag.kontrakt.intern.ManuellFordelingsgrunnlagRequest
 import no.nav.aap.arenaoppslag.kontrakt.intern.ManuellFordelingsgrunnlagResponse
@@ -99,10 +101,17 @@ class ArenaoppslagGateway(
         .recordStats()
         .build<String, ManuellFordelingsgrunnlagResponse>()
 
+    private val vedtakCache = Caffeine.newBuilder()
+        .maximumSize(10_000)
+        .expireAfterWrite(Duration.ofMinutes(30))
+        .recordStats()
+        .build<String, List<ArenaVedtak>>()
+
     override fun registrerMetrics(registry: MeterRegistry) {
         CaffeineCacheMetrics.monitor(registry, maksimumCache, "maksimumCache$name")
         CaffeineCacheMetrics.monitor(registry, harHistorikkCache, "harHistorikkCache$name")
         CaffeineCacheMetrics.monitor(registry, manuellFordelingsgrunnlagCache, "manuellFordelingsgrunnlagCache$name")
+        CaffeineCacheMetrics.monitor(registry, vedtakCache, "vedtakCache$name")
     }
 
     override suspend fun hentPerioder(
@@ -301,6 +310,27 @@ class ArenaoppslagGateway(
                 registerModule(JavaTimeModule())
             }
         }
+    }
+
+    override suspend fun hentVedtak(
+        callId: String,
+        personidentifikator: String,
+    ): List<ArenaVedtak> {
+        val key = personidentifikator
+        return vedtakCache.getIfPresent(key)
+            ?: gjørArenaPostOppslag<List<ArenaVedtak>, VedtakForPersonRequest>(
+                "/api/v1/person/vedtak",
+                callId,
+                VedtakForPersonRequest(personidentifikator),
+                tillattMed404 = true,
+            )
+                .recover { throwable ->
+                    // Arena svarer 404 når personen ikke finnes
+                    if (responseStatus(throwable) == HttpStatusCode.NotFound) emptyList()
+                    else throw throwable
+                }
+                .getOrThrow()
+                .also { vedtakCache.put(key, it) }
     }
 
 }

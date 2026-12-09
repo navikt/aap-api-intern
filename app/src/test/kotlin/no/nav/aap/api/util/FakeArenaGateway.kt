@@ -3,6 +3,7 @@ package no.nav.aap.api.util
 import no.nav.aap.api.arena.IArenaoppslagGateway
 import no.nav.aap.api.intern.PerioderResponse
 import no.nav.aap.arenaoppslag.kontrakt.apiv1.ArenaSakOppsummeringKontrakt
+import no.nav.aap.arenaoppslag.kontrakt.apiv1.ArenaVedtak
 import no.nav.aap.arenaoppslag.kontrakt.apiv1.HarHistorikkRequest
 import no.nav.aap.arenaoppslag.kontrakt.apiv1.HarHistorikkResponse
 import no.nav.aap.arenaoppslag.kontrakt.apiv1.SakerResponse
@@ -27,6 +28,7 @@ class FakeArenaGateway : IArenaoppslagGateway {
     private val sakerMedVedtak = ConcurrentHashMap<String, ArenaSakMedVedtakResponseV1>()
     private val manuellFordelingsgrunnlag =
         ConcurrentHashMap<String, ManuellFordelingsgrunnlagResponse>()
+    private val vedtak = ConcurrentHashMap<String, List<ArenaVedtak>>()
 
     fun leggTilSaker(ident: String, saker: List<SakStatus>) = apply { this.saker[ident] = saker }
 
@@ -52,6 +54,9 @@ class FakeArenaGateway : IArenaoppslagGateway {
         grunnlag: ManuellFordelingsgrunnlagResponse
     ) =
         apply { manuellFordelingsgrunnlag[ident] = grunnlag }
+
+    fun leggTilVedtak(ident: String, vedtak: List<ArenaVedtak>) =
+        apply { this.vedtak[ident] = vedtak }
 
     override suspend fun hentPerioder(
         callId: String,
@@ -87,4 +92,9 @@ class FakeArenaGateway : IArenaoppslagGateway {
     override suspend fun hentManuellFordelingsgrunnlag(
         callId: String, personidentifikator: String
     ): ManuellFordelingsgrunnlagResponse? = manuellFordelingsgrunnlag[personidentifikator]
+
+    override suspend fun hentVedtak(
+        callId: String,
+        personidentifikator: String
+    ): List<ArenaVedtak> = vedtak[personidentifikator].orEmpty()
 }
