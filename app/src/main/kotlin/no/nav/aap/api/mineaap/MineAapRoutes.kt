@@ -61,14 +61,14 @@ fun NormalOpenAPIRoute.mineAaapApi(
                 respond(sakerMedeBhandlingerVisning)
             }
         }
-        route("/arena/person/aktivt-vedtak") {
+        route("/arena/person/vedtak/lopende") {
             get<CallIdHeader, Boolean> { callIdHeader ->
                 val callId = receiveCall(callIdHeader)
-                val harAktivtVedtakIArena = arenaService.harAktiveVedtak(
+                val harLopendeVedtak = arenaService.harLopendeVedtak(
                     callId = callId,
                     personidentifikator = personBruker().pid
                 )
-                respond(harAktivtVedtakIArena)
+                respond(harLopendeVedtak)
             }
         }
     }

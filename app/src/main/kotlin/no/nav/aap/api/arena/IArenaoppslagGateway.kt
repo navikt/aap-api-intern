@@ -1,7 +1,6 @@
 package no.nav.aap.api.arena
 
 import no.nav.aap.api.intern.PerioderResponse
-import no.nav.aap.arenaoppslag.kontrakt.apiv1.ArenaVedtak
 import no.nav.aap.arenaoppslag.kontrakt.apiv1.HarHistorikkRequest
 import no.nav.aap.arenaoppslag.kontrakt.apiv1.HarHistorikkResponse
 import no.nav.aap.arenaoppslag.kontrakt.apiv1.SakerResponse
@@ -49,8 +48,8 @@ interface IArenaoppslagGateway {
         personidentifikator: String
     ): ManuellFordelingsgrunnlagResponse?
 
-    suspend fun hentVedtak(
+    suspend fun harLopendeVedtak(
         callId: String,
         personidentifikator: String,
-    ): List<ArenaVedtak>
+    ): Boolean
 }
