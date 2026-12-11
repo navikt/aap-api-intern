@@ -27,6 +27,7 @@ class FakeArenaGateway : IArenaoppslagGateway {
     private val sakerMedVedtak = ConcurrentHashMap<String, ArenaSakMedVedtakResponseV1>()
     private val manuellFordelingsgrunnlag =
         ConcurrentHashMap<String, ManuellFordelingsgrunnlagResponse>()
+    private val identerMedLopendeVedtak = ConcurrentHashMap.newKeySet<String>()
 
     fun leggTilSaker(ident: String, saker: List<SakStatus>) = apply { this.saker[ident] = saker }
 
@@ -52,6 +53,8 @@ class FakeArenaGateway : IArenaoppslagGateway {
         grunnlag: ManuellFordelingsgrunnlagResponse
     ) =
         apply { manuellFordelingsgrunnlag[ident] = grunnlag }
+
+    fun leggTilLopendeVedtak(ident: String) = apply { identerMedLopendeVedtak.add(ident) }
 
     override suspend fun hentPerioder(
         callId: String,
@@ -87,4 +90,9 @@ class FakeArenaGateway : IArenaoppslagGateway {
     override suspend fun hentManuellFordelingsgrunnlag(
         callId: String, personidentifikator: String
     ): ManuellFordelingsgrunnlagResponse? = manuellFordelingsgrunnlag[personidentifikator]
+
+    override suspend fun harLopendeVedtak(
+        callId: String,
+        personidentifikator: String
+    ): Boolean = personidentifikator in identerMedLopendeVedtak
 }

@@ -4,12 +4,15 @@ import com.papsign.ktor.openapigen.route.path.normal.NormalOpenAPIRoute
 import com.papsign.ktor.openapigen.route.path.normal.get
 import com.papsign.ktor.openapigen.route.response.respond
 import com.papsign.ktor.openapigen.route.route
+import no.nav.aap.api.CallIdHeader
+import no.nav.aap.api.arena.ArenaService
 import no.nav.aap.api.hentAllePersonidenter
 import no.nav.aap.api.kelvin.KelvinSakService
 import no.nav.aap.api.pdl.IPdlGateway
 import no.nav.aap.api.postgres.BehandlingVisningRepository
 import no.nav.aap.api.postgres.BehandlingsRepository
 import no.nav.aap.api.postgres.SakStatusRepository
+import no.nav.aap.api.receiveCall
 import no.nav.aap.api.sak.KelvinStatus
 import no.nav.aap.api.sak.YtelseStatus
 import no.nav.aap.api.util.auth.authorizedClientIds
@@ -21,6 +24,7 @@ import javax.sql.DataSource
 fun NormalOpenAPIRoute.mineAaapApi(
     dataSource: DataSource,
     pdlGateway: IPdlGateway,
+    arenaService: ArenaService,
 ) {
     route("/mine-aap") {
         authorizedClientIds(
@@ -38,12 +42,12 @@ fun NormalOpenAPIRoute.mineAaapApi(
                     saker.map { sakStatus ->
                         SakMedBehandlingerVisning(
                             saksnummer = sakStatus.sakId,
-                            sakStatus = when (sakStatus.statusKode){
+                            sakStatus = when (sakStatus.statusKode) {
                                 KelvinStatus.FERDIGBEHANDLET -> MineAapSakStatus.FERDIGBEHANDLET
                                 KelvinStatus.REVURDERING_UNDER_BEHANDLING -> MineAapSakStatus.REVURDERING_UNDER_BEHANDLING
                                 KelvinStatus.SOKNAD_UNDER_BEHANDLING -> MineAapSakStatus.SOKNAD_UNDER_BEHANDLING
                             },
-                            ytelsesstatus = when (sakStatus.ytelsestatus){
+                            ytelsesstatus = when (sakStatus.ytelsestatus) {
                                 YtelseStatus.AVSLUTTET -> MineAapYtelseStatus.AVSLUTTET
                                 YtelseStatus.FOR_VEDTAK -> MineAapYtelseStatus.FOR_VEDTAK
                                 YtelseStatus.LOPENDE -> MineAapYtelseStatus.LOPENDE
@@ -55,6 +59,16 @@ fun NormalOpenAPIRoute.mineAaapApi(
                     }
                 }
                 respond(sakerMedeBhandlingerVisning)
+            }
+        }
+        route("/arena/person/vedtak/lopende") {
+            get<CallIdHeader, Boolean> { callIdHeader ->
+                val callId = receiveCall(callIdHeader)
+                val harLopendeVedtak = arenaService.harLopendeVedtak(
+                    callId = callId,
+                    personidentifikator = personBruker().pid
+                )
+                respond(harLopendeVedtak)
             }
         }
     }

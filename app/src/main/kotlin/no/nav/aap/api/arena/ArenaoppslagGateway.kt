@@ -38,7 +38,9 @@ import no.nav.aap.api.util.circuitBreaker
 import no.nav.aap.api.util.findRootCause
 import no.nav.aap.arenaoppslag.kontrakt.apiv1.HarHistorikkRequest
 import no.nav.aap.arenaoppslag.kontrakt.apiv1.HarHistorikkResponse
+import no.nav.aap.arenaoppslag.kontrakt.apiv1.LopendeVedtakResponse
 import no.nav.aap.arenaoppslag.kontrakt.apiv1.SakerResponse
+import no.nav.aap.arenaoppslag.kontrakt.apiv1.VedtakForPersonRequest
 import no.nav.aap.arenaoppslag.kontrakt.intern.InternVedtakRequest
 import no.nav.aap.arenaoppslag.kontrakt.intern.ManuellFordelingsgrunnlagRequest
 import no.nav.aap.arenaoppslag.kontrakt.intern.ManuellFordelingsgrunnlagResponse
@@ -199,6 +201,14 @@ class ArenaoppslagGateway(
             }
             .getOrThrow()
 
+    override suspend fun harLopendeVedtak(
+        callId: String,
+        personidentifikator: String,
+    ): Boolean = gjørArenaPostOppslag<LopendeVedtakResponse, VedtakForPersonRequest>(
+        "/api/v1/person/vedtak/lopende",
+        callId,
+        VedtakForPersonRequest(personidentifikator),
+    ).getOrThrow().harLopendeVedtak
 
     private suspend inline fun <reified T, reified V> gjørArenaPostOppslag(
         endepunkt: String, callId: String, req: V, tillattMed404: Boolean = false
@@ -302,5 +312,4 @@ class ArenaoppslagGateway(
             }
         }
     }
-
 }

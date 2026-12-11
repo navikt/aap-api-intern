@@ -158,7 +158,7 @@ fun Application.api(
         }
         authenticate(IdentityProvider.TOKENX.value) {
             apiRouting {
-                mineAaapApi(ds, pdlGateway)
+                mineAaapApi(ds, pdlGateway, arenaService)
             }
         }
         actuator(prometheus, motor)

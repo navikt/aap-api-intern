@@ -102,6 +102,23 @@ class MineAapRoutesTest : PostgresTestBase() {
         assertThat(response.status).isEqualTo(HttpStatusCode.Forbidden)
     }
 
+    @ParameterizedTest
+    @CsvSource("20000000009, true", "20000000010, false")
+    fun `returnerer om innlogget person har løpende vedtak i Arena`(fnr: String, harLopendeVedtak: Boolean) =
+        testApplication {
+            oppsett()
+            if (harLopendeVedtak) {
+                Fakes.getArenaGateway().leggTilLopendeVedtak(fnr)
+            }
+
+            val response = client.get("/mine-aap/arena/person/vedtak/lopende") {
+                bearerAuth(tokenx.generate(clientId = "localhost:aap:innsyn", pid = fnr))
+            }
+
+            assertThat(response.status).isEqualTo(HttpStatusCode.OK)
+            assertThat(mapper.readValue<Boolean>(response.bodyAsText())).isEqualTo(harLopendeVedtak)
+        }
+
     @Test
     fun `returnerer egne saker med hver sine behandlinger`() = testApplication {
         val fnr = "20000000001"
