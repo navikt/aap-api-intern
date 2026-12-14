@@ -3,7 +3,7 @@ komponenter = "3.0.7"
 tilgang = "1.0.247"
 behandlingsflyt = "0.0.687"
 oppgave = "0.0.226"
-arenaoppslag = "0.7.42"
+arenaoppslag = "0.7.43"
 resilience4j = "2.4.0"
 prometheus = "1.9.0"
 

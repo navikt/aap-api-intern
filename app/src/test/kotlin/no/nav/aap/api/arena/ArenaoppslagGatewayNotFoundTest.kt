@@ -6,6 +6,7 @@ import io.ktor.server.application.install
 import io.ktor.server.engine.embeddedServer
 import io.ktor.server.netty.Netty
 import io.ktor.server.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.server.request.receive
 import io.ktor.server.response.respond
 import io.ktor.server.response.respondText
 import io.ktor.server.routing.get
@@ -18,7 +19,9 @@ import no.nav.aap.api.util.AzureTokenGen
 import no.nav.aap.api.util.port
 import no.nav.aap.arenaoppslag.kontrakt.apiv1.ArenaSakMedVedtakResponse
 import no.nav.aap.arenaoppslag.kontrakt.apiv1.ArenaSakPerson
+import no.nav.aap.arenaoppslag.kontrakt.apiv1.LopendeVedtakResponse
 import no.nav.aap.arenaoppslag.kontrakt.apiv1.SakerResponse
+import no.nav.aap.arenaoppslag.kontrakt.apiv1.VedtakForPersonRequest
 import com.fasterxml.jackson.databind.SerializationFeature
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule
 import org.assertj.core.api.Assertions.assertThat
@@ -72,6 +75,10 @@ class ArenaoppslagGatewayNotFoundTest {
         routing {
             post("/api/v1/person/saker") { arenaResponse(call) }
             get("/api/v1/sak/{sakId}") { arenaGetResponse(call) }
+            post("/api/v1/person/vedtak/lopende") {
+                val request = call.receive<VedtakForPersonRequest>()
+                call.respond(LopendeVedtakResponse(request.personidentifikator == "20000000009"))
+            }
         }
     }.start()
 
@@ -146,6 +153,14 @@ class ArenaoppslagGatewayNotFoundTest {
     }
 
     @Test
+    fun `harLopendeVedtak bruker svaret fra Arena`() = runBlocking<Unit> {
+        val gateway = gateway()
+
+        assertThat(gateway.harLopendeVedtak("test-call-id", "20000000009")).isTrue()
+        assertThat(gateway.harLopendeVedtak("test-call-id", "20000000010")).isFalse()
+    }
+
+    @Test
     fun `hentArenaSakMedVedtak returnerer null når Arena svarer 404`() = runBlocking {
         arenaGetResponse = { call ->
             call.respondText(
@@ -170,4 +185,3 @@ class ArenaoppslagGatewayNotFoundTest {
         Unit
     }
 }
-

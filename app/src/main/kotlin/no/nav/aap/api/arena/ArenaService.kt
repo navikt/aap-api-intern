@@ -131,6 +131,8 @@ class ArenaService(
             })
     }
 
+    suspend fun harLopendeVedtak(callId: String, personidentifikator: String): Boolean =
+        arena.harLopendeVedtak(callId, personidentifikator)
 
     private suspend fun maksimum(
         callId: String, vedtakRequest: InternVedtakRequest

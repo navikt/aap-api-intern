@@ -1,7 +1,6 @@
 package no.nav.aap.api.arena
 
 import no.nav.aap.api.intern.PerioderResponse
-import no.nav.aap.arenaoppslag.kontrakt.apiv1.ArenaSakMedVedtakResponse as ArenaSakMedVedtakResponseV1
 import no.nav.aap.arenaoppslag.kontrakt.apiv1.HarHistorikkRequest
 import no.nav.aap.arenaoppslag.kontrakt.apiv1.HarHistorikkResponse
 import no.nav.aap.arenaoppslag.kontrakt.apiv1.SakerResponse
@@ -10,6 +9,7 @@ import no.nav.aap.arenaoppslag.kontrakt.intern.ManuellFordelingsgrunnlagResponse
 import no.nav.aap.arenaoppslag.kontrakt.intern.PerioderMed11_17Response
 import no.nav.aap.arenaoppslag.kontrakt.intern.SakerRequest
 import no.nav.aap.arenaoppslag.kontrakt.modeller.Maksimum
+import no.nav.aap.arenaoppslag.kontrakt.apiv1.ArenaSakMedVedtakResponse as ArenaSakMedVedtakResponseV1
 import no.nav.aap.arenaoppslag.kontrakt.apiv1.SakerRequest as SakerRequestV1
 
 interface IArenaoppslagGateway {
@@ -47,4 +47,9 @@ interface IArenaoppslagGateway {
         callId: String,
         personidentifikator: String
     ): ManuellFordelingsgrunnlagResponse?
+
+    suspend fun harLopendeVedtak(
+        callId: String,
+        personidentifikator: String,
+    ): Boolean
 }
