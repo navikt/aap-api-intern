@@ -19,6 +19,7 @@ import no.nav.aap.komponenter.httpklient.httpclient.error.UhåndtertHttpResponsE
 import no.nav.aap.komponenter.json.DeserializationException
 import org.slf4j.LoggerFactory
 import java.net.SocketTimeoutException
+import java.net.http.HttpTimeoutException
 
 object StatusPagesConfigHelper {
     private val logger = LoggerFactory.getLogger(javaClass)
@@ -71,6 +72,7 @@ object StatusPagesConfigHelper {
 
                 is RequestTimeoutHttpResponseException,
                 is HttpRequestTimeoutException,
+                is HttpTimeoutException,
                 is ConnectTimeoutException,
                 is SocketTimeoutException -> {
                     logger.warn("Timeout mot $uri: ", cause)
