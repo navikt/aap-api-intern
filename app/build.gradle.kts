@@ -58,8 +58,10 @@ dependencies {
     implementation(kelvinLibs.caffeine)
 
     implementation(libs.kelvin.ktor.openapi.generator)
+    implementation(libs.kelvin.dbmigrering)
     testImplementation(libs.kelvin.dbtest)
     testImplementation(kelvinLibs.ktor.server.test.host)
+    testImplementation(kelvinLibs.testcontainers.postgresql)
     testImplementation(kelvinLibs.junit.jupiter.params)
     testImplementation(kelvinLibs.assertj.core)
     testImplementation(kelvinLibs.nimbus.jose.jwt)
