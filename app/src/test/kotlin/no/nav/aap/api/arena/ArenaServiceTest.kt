@@ -66,7 +66,7 @@ class ArenaServiceTest {
         status = "IVERK",
         utfallkode = "JA",
         saksnummer = "sak-$vedtaksId",
-        vedtaksdato = "2024-01-01",
+        vedtaksdato = LocalDate.parse("2024-01-01"),
         vedtaksTypeKode = "O",
         vedtaksTypeNavn = "Ordinær",
         periode = Periode(
