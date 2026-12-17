@@ -9,13 +9,6 @@ import no.nav.aap.api.maksimum.InternUtbetalingMedMer
 import no.nav.aap.api.maksimum.InternVedtak
 import no.nav.aap.api.maksimum.InternVedtakUtenUtbetaling
 import no.nav.aap.arenaoppslag.kontrakt.modeller.Vedtak
-import org.slf4j.LoggerFactory
-import java.time.LocalDate
-import java.time.format.DateTimeFormatter
-import java.time.format.DateTimeFormatterBuilder
-import java.time.format.DateTimeParseException
-
-private val logger = LoggerFactory.getLogger("api.util.HjelpeFunctions")
 
 fun no.nav.aap.arenaoppslag.kontrakt.modeller.Maksimum.fraKontrakt(): InternMaksimum {
     return InternMaksimum(
@@ -29,7 +22,7 @@ fun Vedtak.fraKontrakt(): InternVedtak {
         vedtakId = this.vedtaksId,
         status = this.status,
         saksnummer = this.saksnummer,
-        vedtaksdato = localDate(this.vedtaksdato),
+        vedtaksdato = requireNotNull(this.vedtaksdato) { "vedtaksdato er null" },
         periode = this.periode.fraKontrakt(),
         rettighetsType = this.rettighetsType,
         beregningsgrunnlag = this.beregningsgrunnlag,
@@ -54,7 +47,7 @@ fun Vedtak.fraKontraktUtenUtbetaling(): InternVedtakUtenUtbetaling {
         vedtakId = this.vedtaksId,
         status = this.status,
         saksnummer = this.saksnummer,
-        vedtaksdato = localDate(this.vedtaksdato),
+        vedtaksdato = requireNotNull(this.vedtaksdato) { "vedtaksdato er null" },
         periode = this.periode.fraKontrakt(),
         rettighetsType = this.rettighetsType,
         beregningsgrunnlag = this.beregningsgrunnlag,
@@ -68,24 +61,6 @@ fun Vedtak.fraKontraktUtenUtbetaling(): InternVedtakUtenUtbetaling {
         lopenrvedtak = this.lopenrvedtak,
         relatertVedtak = this.relatertVedtak,
     )
-}
-
-/**
- * Midlertidig, kopiert fra api-appen. Trenger ikke denne når kontrakt er ordentlig typet.
- */
-fun localDate(s: String): LocalDate {
-    val formatter = DateTimeFormatterBuilder()
-        .appendOptional(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"))
-        .appendOptional(DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss"))
-        .appendOptional(DateTimeFormatter.ofPattern("yyyy-MM-dd"))
-        .toFormatter()
-
-    return try {
-        LocalDate.parse(s, formatter)
-    } catch (e: DateTimeParseException) {
-        logger.error("Failed to parse date string: $s", e)
-        throw e
-    }
 }
 
 

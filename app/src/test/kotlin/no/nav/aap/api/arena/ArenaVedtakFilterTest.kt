@@ -51,7 +51,7 @@ class ArenaVedtakFilterTest {
         status = "AVSLU",
         utfallkode = "JA",
         saksnummer = "atqui",
-        vedtaksdato = "nec",
+        vedtaksdato = fraOgMedDato,
         vedtaksTypeKode = "graeco",
         vedtaksTypeNavn = "reprimique",
         periode = Periode(
