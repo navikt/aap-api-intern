@@ -13,6 +13,9 @@ enum class InternKilde {
     KELVIN,
 }
 
+/**
+ * Fra Arena-data kan feltene være null, fra Kelvin er til/fra aldri null.
+ */
 data class InternPeriode(
     val fraOgMedDato: LocalDate?,
     val tilOgMedDato: LocalDate?,
@@ -31,6 +34,14 @@ data class InternReduksjon(
     val annenReduksjon: InternAnnenReduksjon,
 )
 
+/**
+ * @property reduksjon Alltid null for Kelvin-data.
+ * @property utbetalingsgrad Gradering. Kan være null fra Arena.
+ * @property periode Fra Arena-data kan til/fra være null. Fra Kelvin er disse aldri null.
+ * @property belop Totalt beløp utbetalt i denne perioden, inkludert barnetillegg.
+ * @property dagsats Fra Kelvin: redusert dagsats, men før barnetillegg er lagt til.
+ * @property barnetillegg Barnetillegg etter redusering.
+ */
 data class InternUtbetalingMedMer(
     val reduksjon: InternReduksjon?,
     val utbetalingsgrad: Int?,
